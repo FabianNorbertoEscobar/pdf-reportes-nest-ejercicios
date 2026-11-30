@@ -4,7 +4,6 @@ Servidor de **reportes PDF** con NestJS, pensado para practicar ejercicios de re
 
 ## Producción
 
-- API: https://pdf-reportes-nest.onrender.com
 - Swagger: https://pdf-reportes-nest.onrender.com/api
 - Ejemplo: https://pdf-reportes-nest.onrender.com/store-reports/orders/10248
 
@@ -48,7 +47,6 @@ Servidor de **reportes PDF** con NestJS, pensado para practicar ejercicios de re
 
 Para resetear los datos, borrar `prisma/dev.db` y volver a correr `npm run db:setup`.
 
-- API: http://localhost:3000
 - Swagger (documentación interactiva): http://localhost:3000/api
 
 ### Probar con Postman
@@ -77,21 +75,18 @@ Por defecto el proyecto usa SQLite y **no necesitás nada de esto**. Si preferí
 ### Paso a paso
 
 1. Instalar dependencias (si no lo hiciste): `npm install`
-2. Levantar Postgres y pgAdmin: `docker compose up -d`
-3. Apuntar la app a Postgres: copiar `.env.postgres.template` a `.env` (reemplaza el contenido):
-   ```
-   DATABASE_URL="postgresql://postgres:123456@localhost:5432/postgres"
-   ```
+2. Copiar `.env.postgres.template` a `.env` (reemplaza el contenido) y elegir `POSTGRES_PASSWORD`, `PGADMIN_DEFAULT_EMAIL` y `PGADMIN_DEFAULT_PASSWORD`. Usar la misma contraseña de PostgreSQL en `DATABASE_URL`. Para simplificar, elegí una contraseña alfanumérica; si contiene caracteres especiales, codificalos como URL en `DATABASE_URL`.
+3. Levantar Postgres y pgAdmin: `docker compose up -d`
 4. Crear las tablas y cargar los datos (todo automático desde `queries/*.sql`): `npm run db:setup:pg`
 5. Levantar la app: `npm run start:dev`
 
 ### Entrar a pgAdmin (opcional, a mano)
 
-1. Abrir http://localhost:8080 e iniciar sesión con `superman@google.com` / `123456`.
+1. Abrir http://localhost:8080 e iniciar sesión con los valores de `PGADMIN_DEFAULT_EMAIL` y `PGADMIN_DEFAULT_PASSWORD` configurados en `.env`.
 2. **Add New Server**:
    - *General > Name*: lo que quieras (ej. `local`).
    - *Connection > Host name/address*: `db` (nombre del servicio dentro de la red de Docker; si usás un cliente fuera de Docker, `localhost`).
-   - *Port*: `5432`, *Maintenance database*: `postgres`, *Username*: `postgres`, *Password*: `123456`.
+   - *Port*: `5432`, *Maintenance database*: `postgres`, *Username*: `postgres`, *Password*: el valor de `POSTGRES_PASSWORD` configurado en `.env`.
 3. Las tablas están en *Servers > local > Databases > postgres > Schemas > public > Tables*.
 
 ### Qué hay que hacer a mano
@@ -99,7 +94,8 @@ Por defecto el proyecto usa SQLite y **no necesitás nada de esto**. Si preferí
 - Tener Docker Desktop abierto y ejecutar los pasos de arriba (no se automatiza nada más: no hay migraciones, `db push` crea las tablas a partir del schema).
 - Si el puerto `5432` o `8080` ya está en uso (por ejemplo otro Postgres en Docker), cambiar el mapeo en `docker-compose.yml` (ej. `"55432:5432"`) y usar ese puerto en `DATABASE_URL`.
 - Si editás `prisma/schema.prisma`, replicar el cambio en `prisma/schema.postgres.prisma` (los dos modelos se mantienen a mano).
-- Cambiar la contraseña `123456` antes de exponer Postgres fuera de tu máquina.
+- Las credenciales se aplican al inicializar los datos por primera vez: si ya existen las carpetas `postgres/` o `pgadmin/`, cambiar `.env` no actualiza automáticamente las credenciales existentes. Para conservar los datos, cambialas en PostgreSQL y pgAdmin antes de actualizar `.env`.
+- Usar credenciales seguras y no exponer estos servicios a Internet con la configuración de desarrollo.
 
 ### Volver a SQLite
 
