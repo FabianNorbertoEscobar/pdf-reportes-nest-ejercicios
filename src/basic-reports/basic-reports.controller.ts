@@ -1,11 +1,26 @@
 import { Controller, Get, Param, Res } from '@nestjs/common';
 import { BasicReportsService } from './basic-reports.service';
 import { Response } from 'express';
+import {
+  ApiNotFoundResponse,
+  ApiOkResponse,
+  ApiOperation,
+  ApiParam,
+  ApiProduces,
+  ApiTags,
+} from '@nestjs/swagger';
 
+@ApiTags('Basic reports')
+@ApiProduces('application/pdf')
 @Controller('basic-reports')
 export class BasicReportsController {
   constructor(private readonly basicReportsService: BasicReportsService) {}
 
+  @ApiOperation({
+    summary: 'Hola mundo',
+    description: 'PDF mínimo con un saludo de texto plano. Sin base de datos.',
+  })
+  @ApiOkResponse({ description: 'PDF generado' })
   @Get()
   async hello(@Res() response: Response) {
     const pdfDoc = this.basicReportsService.hello();
@@ -16,6 +31,12 @@ export class BasicReportsController {
     pdfDoc.end();
   }
 
+  @ApiOperation({
+    summary: 'Constancia de empleo (estática)',
+    description:
+      'Carta de constancia de empleo con datos fijos, encabezado con logo y fecha. Sin base de datos.',
+  })
+  @ApiOkResponse({ description: 'PDF generado' })
   @Get('employment-letter')
   async employmentLetter(@Res() response: Response) {
     const pdfDoc = this.basicReportsService.employmentLetter();
@@ -26,6 +47,14 @@ export class BasicReportsController {
     pdfDoc.end();
   }
 
+  @ApiOperation({
+    summary: 'Constancia de empleo de un empleado',
+    description:
+      'Carta de constancia de empleo con los datos (nombre, cargo, fecha de ingreso, horas y horario) del empleado leído de la tabla employees.',
+  })
+  @ApiParam({ name: 'employeeId', example: 1, description: 'ID del empleado (1 a 20)' })
+  @ApiOkResponse({ description: 'PDF generado' })
+  @ApiNotFoundResponse({ description: 'El empleado no existe' })
   @Get('employment-letter/:employeeId')
   async employmentLetterById(
     @Res() response: Response,
@@ -40,7 +69,12 @@ export class BasicReportsController {
     pdfDoc.end();
   }
 
-  //countries
+  @ApiOperation({
+    summary: 'Listado de países',
+    description:
+      'Tabla apaisada (landscape) con los países que tienen local_name: ID, ISO2, ISO3, nombre, continente y nombre local, más totales. Encabezado y pie de página; la tabla se parte en varias páginas repitiendo el header.',
+  })
+  @ApiOkResponse({ description: 'PDF generado' })
   @Get('countries')
   async getCountriesReport(@Res() response: Response) {
     const pdfDoc = await this.basicReportsService.getCountries();
