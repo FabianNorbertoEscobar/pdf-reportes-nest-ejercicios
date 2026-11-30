@@ -14,6 +14,7 @@ Para resetear los datos, borrar `prisma/dev.db` y volver a correr `npm run db:se
 
 - API: http://localhost:3000
 - Swagger (documentación interactiva): http://localhost:3000/api
+- Postman: importar [postman/report-server.postman_collection.json](postman/report-server.postman_collection.json). Trae todos los endpoints con IDs que existen en la base seed (variables `employeeId` = 1 y `orderId` = 10248, editables) y `baseUrl`.
 
 Todos los endpoints son `GET` y devuelven el PDF (`application/pdf`); el navegador lo muestra directamente.
 

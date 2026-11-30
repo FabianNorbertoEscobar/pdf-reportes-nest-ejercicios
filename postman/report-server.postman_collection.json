@@ -1,0 +1,85 @@
+{
+  "info": {
+    "name": "Nest Report Server",
+    "description": "Todos los endpoints devuelven un PDF. Los IDs cargados existen en la base seed (empleados 1-20, ordenes 10248-11077). svgs-charts y statistics requieren internet (quickchart.io).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "employeeId", "value": "1" },
+    { "key": "orderId", "value": "10248" }
+  ],
+  "item": [
+    {
+      "name": "Basic reports",
+      "item": [
+        {
+          "name": "Hola mundo",
+          "request": { "method": "GET", "url": "{{baseUrl}}/basic-reports", "description": "PDF minimo con un saludo. Sin parametros." }
+        },
+        {
+          "name": "Constancia de empleo (estatica)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/basic-reports/employment-letter", "description": "Carta con datos fijos. Sin parametros." }
+        },
+        {
+          "name": "Constancia de empleo - Juan Perez (id 1)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/basic-reports/employment-letter/{{employeeId}}", "description": "Empleado por ID (variable employeeId, 1 a 20)." }
+        },
+        {
+          "name": "Constancia de empleo - Ana Gomez (id 2)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/basic-reports/employment-letter/2" }
+        },
+        {
+          "name": "Constancia de empleo - Carlos Sanchez (id 3)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/basic-reports/employment-letter/3" }
+        },
+        {
+          "name": "Listado de paises",
+          "request": { "method": "GET", "url": "{{baseUrl}}/basic-reports/countries", "description": "Sin parametros. ~14 paginas." }
+        }
+      ]
+    },
+    {
+      "name": "Store reports",
+      "item": [
+        {
+          "name": "Factura de orden 10248",
+          "request": { "method": "GET", "url": "{{baseUrl}}/store-reports/orders/{{orderId}}", "description": "Orden por ID (variable orderId, 10248 a 11077)." }
+        },
+        {
+          "name": "Factura de orden 10249",
+          "request": { "method": "GET", "url": "{{baseUrl}}/store-reports/orders/10249" }
+        },
+        {
+          "name": "Factura de orden 11077 (ultima)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/store-reports/orders/11077" }
+        },
+        {
+          "name": "SVG y graficos (requiere internet)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/store-reports/svgs-charts" }
+        },
+        {
+          "name": "Estadisticas de clientes (requiere internet)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/store-reports/statistics" }
+        }
+      ]
+    },
+    {
+      "name": "Extra reports",
+      "item": [
+        {
+          "name": "HTML a PDF",
+          "request": { "method": "GET", "url": "{{baseUrl}}/extra-reports/html-report" }
+        },
+        {
+          "name": "Formulario de factura",
+          "request": { "method": "GET", "url": "{{baseUrl}}/extra-reports/community-report" }
+        },
+        {
+          "name": "Tamano personalizado (QR)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/extra-reports/custom-size" }
+        }
+      ]
+    }
+  ]
+}
