@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: pdf-reportes-nest
+    runtime: node
+    plan: free
+    buildCommand: npm install --include=dev && npm run build && npm run db:setup
+    startCommand: npm run start:prod
+    healthCheckPath: /api
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      - key: DATABASE_URL
+        value: file:./dev.db
