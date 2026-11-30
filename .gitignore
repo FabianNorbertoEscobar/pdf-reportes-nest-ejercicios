@@ -6,6 +6,8 @@
 
 *.db
 *.db-journal
+/pgadmin
+/postgres
 
 
 # Logs

@@ -16,7 +16,7 @@ Servidor de **reportes PDF** con NestJS, pensado para practicar ejercicios de re
 |---|---|
 | [NestJS 10](https://nestjs.com) (Node.js + TypeScript) | Framework del servidor (sobre Express) |
 | [pdfmake 0.2](http://pdfmake.org) | Genera los PDF a partir de una definición declarativa (JSON): tablas, columnas, estilos, QR, SVG, canvas, header/footer |
-| [Prisma 5](https://www.prisma.io) + SQLite | ORM y base de datos en archivo (`prisma/dev.db`) |
+| [Prisma 5](https://www.prisma.io) + SQLite | ORM y base de datos en archivo (`prisma/dev.db`). PostgreSQL disponible como alternativa opcional con Docker |
 | [@nestjs/swagger](https://docs.nestjs.com/openapi/introduction) | Documentación interactiva de la API en `/api` |
 | [html-to-pdfmake](https://github.com/Aymkdn/html-to-pdfmake) + [jsdom](https://github.com/jsdom/jsdom) | Convierte HTML (con variables `{{ }}`) a contenido pdfmake |
 | [QuickChart](https://quickchart.io) (vía [axios](https://axios-http.com)) | Renderiza gráficos Chart.js como imágenes PNG |
@@ -68,6 +68,47 @@ Todos los endpoints son `GET` y devuelven el PDF (`application/pdf`); el navegad
 
 El repo incluye [render.yaml](render.yaml) (Blueprint): en https://dashboard.render.com elegir **New > Blueprint**, seleccionar este repo y aplicar. Render instala, compila, crea la base SQLite con datos de ejemplo y arranca el servidor. La base vive en disco efímero: se regenera en cada deploy.
 
+## Alternativa: PostgreSQL + pgAdmin con Docker
+
+Por defecto el proyecto usa SQLite y **no necesitás nada de esto**. Si preferís trabajar con PostgreSQL (y administrarlo con pgAdmin), el repo incluye una alternativa lista: [docker-compose.yml](docker-compose.yml), [prisma/schema.postgres.prisma](prisma/schema.postgres.prisma) y [.env.postgres.template](.env.postgres.template). El schema SQLite (`prisma/schema.prisma`) no se modifica. Está probado con las mismas rutas y los mismos datos de ejemplo.
+
+**Requisitos:** Docker Desktop corriendo y los puertos `5432` (Postgres) y `8080` (pgAdmin) libres.
+
+### Paso a paso
+
+1. Instalar dependencias (si no lo hiciste): `npm install`
+2. Levantar Postgres y pgAdmin: `docker compose up -d`
+3. Apuntar la app a Postgres: copiar `.env.postgres.template` a `.env` (reemplaza el contenido):
+   ```
+   DATABASE_URL="postgresql://postgres:123456@localhost:5432/postgres"
+   ```
+4. Crear las tablas y cargar los datos (todo automático desde `queries/*.sql`): `npm run db:setup:pg`
+5. Levantar la app: `npm run start:dev`
+
+### Entrar a pgAdmin (opcional, a mano)
+
+1. Abrir http://localhost:8080 e iniciar sesión con `superman@google.com` / `123456`.
+2. **Add New Server**:
+   - *General > Name*: lo que quieras (ej. `local`).
+   - *Connection > Host name/address*: `db` (nombre del servicio dentro de la red de Docker; si usás un cliente fuera de Docker, `localhost`).
+   - *Port*: `5432`, *Maintenance database*: `postgres`, *Username*: `postgres`, *Password*: `123456`.
+3. Las tablas están en *Servers > local > Databases > postgres > Schemas > public > Tables*.
+
+### Qué hay que hacer a mano
+
+- Tener Docker Desktop abierto y ejecutar los pasos de arriba (no se automatiza nada más: no hay migraciones, `db push` crea las tablas a partir del schema).
+- Si el puerto `5432` o `8080` ya está en uso (por ejemplo otro Postgres en Docker), cambiar el mapeo en `docker-compose.yml` (ej. `"55432:5432"`) y usar ese puerto en `DATABASE_URL`.
+- Si editás `prisma/schema.prisma`, replicar el cambio en `prisma/schema.postgres.prisma` (los dos modelos se mantienen a mano).
+- Cambiar la contraseña `123456` antes de exponer Postgres fuera de tu máquina.
+
+### Volver a SQLite
+
+1. Restaurar `.env` desde `.env.template` (`DATABASE_URL="file:./dev.db"`).
+2. `npm run db:setup` (regenera el cliente Prisma para SQLite, crea `prisma/dev.db` y carga los datos).
+3. Opcional: `docker compose down` para apagar Postgres y pgAdmin (los datos quedan en `./postgres`; `docker compose down` no los borra, borrá esa carpeta para empezar de cero).
+
+> Importante: el cliente Prisma se genera para **un** motor a la vez. Al cambiar entre SQLite y Postgres siempre correr el setup correspondiente (`db:setup` o `db:setup:pg`). El deploy en Render usa SQLite y no se ve afectado.
+
 ## Endpoints
 
 ### Basic reports (`/basic-reports`)
@@ -100,7 +141,7 @@ El repo incluye [render.yaml](render.yaml) (Blueprint): en https://dashboard.ren
 - `src/printer`: `PrinterService`, configura fuentes (Roboto en `fonts/`) y layouts de tabla, y crea el PDF.
 - `src/reports`: definiciones de cada documento (pdfmake), con `sections/` (header/footer) y `charts/`.
 - `src/*-reports`: módulo, controlador y servicio por grupo de endpoints.
-- `prisma/schema.prisma` y `prisma/seed.ts`: modelo SQLite y carga de datos desde `queries/`.
+- `prisma/schema.prisma` y `prisma/seed.ts`: modelo SQLite y carga de datos desde `queries/`. `prisma/schema.postgres.prisma` es la variante opcional para PostgreSQL.
 - `postman/`: colección y environments de Postman.
 - `render.yaml`: Blueprint de deploy en Render.
 
