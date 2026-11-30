@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Nest Report Server",
-    "description": "Todos los endpoints devuelven un PDF. Los IDs cargados existen en la base seed (empleados 1-20, ordenes 10248-11077). svgs-charts y statistics requieren internet (quickchart.io).",
+    "description": "Todos los endpoints devuelven un PDF. Importar tambien los environments Local y Produccion y elegir uno arriba a la derecha: ambos definen la variable baseUrl (sin environment se usa http://localhost:3000). Los IDs cargados existen en la base seed (empleados 1-20, ordenes 10248-11077). svgs-charts y statistics requieren internet (quickchart.io). En Render (plan gratis) la primera request puede tardar ~1 minuto.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [

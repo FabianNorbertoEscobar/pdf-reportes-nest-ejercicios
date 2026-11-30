@@ -1,6 +1,42 @@
 # Nest Report Server
 
-Práctica de reportes PDF con NestJS, pdfmake y Prisma sobre SQLite (base portable en archivo, sin Docker).
+Servidor de **reportes PDF** con NestJS, pensado para practicar ejercicios de reportería: cartas, facturas master-detail, listados paginados, gráficos, HTML a PDF y páginas de tamaño personalizado. Usa SQLite (base portable en un archivo), así que no hace falta Docker ni Postgres.
+
+## Producción
+
+- API: https://pdf-reportes-nest.onrender.com
+- Swagger: https://pdf-reportes-nest.onrender.com/api
+- Ejemplo: https://pdf-reportes-nest.onrender.com/store-reports/orders/10248
+
+> Corre en el plan gratis de Render: tras un rato sin uso se suspende y la primera request puede tardar ~1 minuto. Los datos se regeneran en cada deploy.
+
+## Stack
+
+| Tecnología | Para qué se usa |
+|---|---|
+| [NestJS 10](https://nestjs.com) (Node.js + TypeScript) | Framework del servidor (sobre Express) |
+| [pdfmake 0.2](http://pdfmake.org) | Genera los PDF a partir de una definición declarativa (JSON): tablas, columnas, estilos, QR, SVG, canvas, header/footer |
+| [Prisma 5](https://www.prisma.io) + SQLite | ORM y base de datos en archivo (`prisma/dev.db`) |
+| [@nestjs/swagger](https://docs.nestjs.com/openapi/introduction) | Documentación interactiva de la API en `/api` |
+| [html-to-pdfmake](https://github.com/Aymkdn/html-to-pdfmake) + [jsdom](https://github.com/jsdom/jsdom) | Convierte HTML (con variables `{{ }}`) a contenido pdfmake |
+| [QuickChart](https://quickchart.io) (vía [axios](https://axios-http.com)) | Renderiza gráficos Chart.js como imágenes PNG |
+| [@kurkle/color](https://github.com/kurkle/color) | Manejo de colores/transparencias para los gráficos |
+| Roboto (`fonts/`) | Tipografía embebida en los PDF |
+| Jest, ESLint, Prettier | Testing y calidad de código (config de Nest) |
+| [Render](https://render.com) (`render.yaml`) | Deploy automático |
+
+### Características de NestJS utilizadas
+
+- **Módulos** por grupo de reportes (`BasicReports`, `StoreReports`, `ExtraReports`) y un módulo compartido `PrinterModule` que exporta `PrinterService`.
+- **Inyección de dependencias**: los servicios reciben `PrinterService` por constructor.
+- **Controladores y rutas**: `@Controller`, `@Get`, `@Param` para IDs de empleado/orden.
+- **Respuesta con `@Res()`** de Express: el PDF se escribe en streaming (`pdfDoc.pipe(response)`) con `Content-Type: application/pdf`.
+- **Excepciones HTTP**: `NotFoundException` (404) cuando el empleado u orden no existen.
+- **Ciclo de vida**: `OnModuleInit` para conectar Prisma al iniciar.
+- **Servicios que extienden `PrismaClient`** para consultar la base directamente.
+- **Swagger/OpenAPI**: `DocumentBuilder`, `SwaggerModule` y decoradores `@ApiTags`, `@ApiOperation`, `@ApiParam`, `@ApiOkResponse`, `@ApiNotFoundResponse`, `@ApiProduces`.
+- **Configuración por entorno**: `DATABASE_URL` y `PORT` por variables de entorno.
+- **Alias de imports** (`src/...`) con `baseUrl` de TypeScript.
 
 ## Ejecutar en Dev
 
@@ -14,7 +50,15 @@ Para resetear los datos, borrar `prisma/dev.db` y volver a correr `npm run db:se
 
 - API: http://localhost:3000
 - Swagger (documentación interactiva): http://localhost:3000/api
-- Postman: importar [postman/report-server.postman_collection.json](postman/report-server.postman_collection.json). Trae todos los endpoints con IDs que existen en la base seed (variables `employeeId` = 1 y `orderId` = 10248, editables) y `baseUrl`.
+
+### Probar con Postman
+
+1. En Postman: **Import** y seleccionar los tres archivos de [postman/](postman):
+   - `report-server.postman_collection.json`: todos los endpoints, con IDs que existen en la base seed (variables `employeeId` = 1 y `orderId` = 10248, editables).
+   - `report-server.local.postman_environment.json`: `baseUrl` = `http://localhost:3000`.
+   - `report-server.prod.postman_environment.json`: `baseUrl` = `https://pdf-reportes-nest.onrender.com`.
+2. Elegir el environment (**Local** o **Producción**) arriba a la derecha.
+3. Ejecutar cualquier request. Para ver el PDF, usar **Send and Download** o la pestaña **Preview**.
 
 Todos los endpoints son `GET` y devuelven el PDF (`application/pdf`); el navegador lo muestra directamente.
 
@@ -57,3 +101,39 @@ El repo incluye [render.yaml](render.yaml) (Blueprint): en https://dashboard.ren
 - `src/reports`: definiciones de cada documento (pdfmake), con `sections/` (header/footer) y `charts/`.
 - `src/*-reports`: módulo, controlador y servicio por grupo de endpoints.
 - `prisma/schema.prisma` y `prisma/seed.ts`: modelo SQLite y carga de datos desde `queries/`.
+- `postman/`: colección y environments de Postman.
+- `render.yaml`: Blueprint de deploy en Render.
+
+## Código más reutilizable
+
+Piezas pensadas para copiar a otros reportes o proyectos pdfmake:
+
+| Archivo | Qué contiene |
+|---|---|
+| [src/printer/printer.service.ts](src/printer/printer.service.ts) | `PrinterService.createPdf(docDefinition)`: único punto que crea el PDF. Registra las fuentes Roboto y los **layouts de tabla personalizados** (`customLayout01`: encabezado azul, filas cebra y fila de total; `borderBlue`), que cualquier tabla usa con `layout: 'customLayout01'`. |
+| [src/reports/sections/header.section.ts](src/reports/sections/header.section.ts) | `headerSection({ title, subTitle, showLogo, showDate })`: encabezado configurable con logo, título, subtítulo y fecha. Se usa en casi todos los reportes. |
+| [src/reports/sections/footer.section.ts](src/reports/sections/footer.section.ts) | `footerSection`: pie "Página X de Y", listo para asignar a `footer`. |
+| [src/helpers/chart-utils.ts](src/helpers/chart-utils.ts) | `chartJsToImage(config, { width, height })`: convierte cualquier configuración de Chart.js en una imagen base64 lista para `{ image }` (vía QuickChart). Incluye paleta de colores (`CHART_COLORS`, `NAMED_COLORS`), `transparentize`, y generadores de datos de ejemplo (`numbers`, `months`). |
+| [src/reports/charts/](src/reports/charts) | Gráficos listos: `donut.chart.ts` (dona con leyenda configurable y datos reales), `line.chart.ts` y `bars.chart.ts`. Son ejemplos de cómo envolver `chartJsToImage`. |
+| [src/helpers/html-to-pdfmake.ts](src/helpers/html-to-pdfmake.ts) | `getHtmlContent(html, replacers)`: reemplaza variables `{{ nombre }}` en un HTML y lo convierte a contenido pdfmake (jsdom + html-to-pdfmake). Permite armar reportes desde plantillas HTML. |
+| [src/helpers/currency-formatter.ts](src/helpers/currency-formatter.ts) | `CurrencyFormatter.formatCurrency(n)`: formato moneda USD (`$1,234.50`). |
+| [src/helpers/date-formatter.ts](src/helpers/date-formatter.ts) | `DateFormatter.getDDMMMMYYYY(date)`: fecha larga en español (`30 de noviembre de 2026`). |
+
+### Reportes que sirven de plantilla
+
+| Archivo | Qué enseña |
+|---|---|
+| [order-by-id.report.ts](src/reports/order-by-id.report.ts) | Factura **master-detail**: cabecera, QR, tabla de detalle y totales alineados a la derecha. |
+| [countries.report.ts](src/reports/countries.report.ts) | Tabla larga **paginada** con header repetido, `colSpan`, página apaisada y totales. |
+| [statistics.report.ts](src/reports/statistics.report.ts) | Composición de **gráficos + tablas** en columnas, cargando varios gráficos en paralelo con `Promise.all`. |
+| [community.report.ts](src/reports/community.report.ts) | Formulario de factura con **layouts anidados**, celdas combinadas, colores y línea con `canvas`. |
+| [employment-letter-by-id.report.ts](src/reports/employment-letter-by-id.report.ts) | Carta con **texto enriquecido** y datos dinámicos. |
+| [basic-chart-svg.report.ts](src/reports/basic-chart-svg.report.ts) | Uso de **SVG** e imágenes de gráficos dentro del PDF. |
+
+### Patrón para crear un reporte nuevo
+
+1. Crear `src/reports/mi-reporte.report.ts` que exporte una función que devuelva un `TDocumentDefinitions` (reutilizando `headerSection` y `footerSection`).
+2. Exportarla en [src/reports/index.ts](src/reports/index.ts).
+3. En un servicio, obtener los datos (Prisma) y llamar a `printerService.createPdf(docDefinition)`.
+4. En el controlador, devolver el PDF con `pdfDoc.pipe(response)` y documentarlo con los decoradores de Swagger.
+
