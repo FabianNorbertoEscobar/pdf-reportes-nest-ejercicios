@@ -20,6 +20,10 @@ Todos los endpoints son `GET` y devuelven el PDF (`application/pdf`); el navegad
 
 > Los reportes con gráficos (`svgs-charts` y `statistics`) generan las imágenes con [quickchart.io](https://quickchart.io), por lo que **necesitan conexión a internet**.
 
+## Deploy en Render
+
+El repo incluye [render.yaml](render.yaml) (Blueprint): en https://dashboard.render.com elegir **New > Blueprint**, seleccionar este repo y aplicar. Render instala, compila, crea la base SQLite con datos de ejemplo y arranca el servidor. La base vive en disco efímero: se regenera en cada deploy.
+
 ## Endpoints
 
 ### Basic reports (`/basic-reports`)
