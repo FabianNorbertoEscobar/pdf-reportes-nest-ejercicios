@@ -7,6 +7,21 @@ Servidor de **reportes PDF** con NestJS, pensado para practicar ejercicios de re
 - Swagger: https://pdf-reportes-nest.onrender.com/api
 - Ejemplo: https://pdf-reportes-nest.onrender.com/store-reports/orders/10248
 
+### PDFs de ejemplo (abrir directo en compu o celular)
+
+| Reporte | Link |
+|---|---|
+| Hola mundo | https://pdf-reportes-nest.onrender.com/basic-reports |
+| Constancia de empleo (estática) | https://pdf-reportes-nest.onrender.com/basic-reports/employment-letter |
+| Constancia de empleo de un empleado | https://pdf-reportes-nest.onrender.com/basic-reports/employment-letter/1 |
+| Listado de países | https://pdf-reportes-nest.onrender.com/basic-reports/countries |
+| Factura de una orden (master-detail) | https://pdf-reportes-nest.onrender.com/store-reports/orders/10248 |
+| SVG y gráficos de ejemplo | https://pdf-reportes-nest.onrender.com/store-reports/svgs-charts |
+| Estadísticas de clientes | https://pdf-reportes-nest.onrender.com/store-reports/statistics |
+| HTML a PDF | https://pdf-reportes-nest.onrender.com/extra-reports/html-report |
+| Formulario de factura (layout complejo) | https://pdf-reportes-nest.onrender.com/extra-reports/community-report |
+| Página de tamaño personalizado | https://pdf-reportes-nest.onrender.com/extra-reports/custom-size |
+
 > Corre en el plan gratis de Render: tras un rato sin uso se suspende y la primera request puede tardar ~1 minuto. Los datos se regeneran en cada deploy.
 
 ## Stack
